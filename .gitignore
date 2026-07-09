@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+*.log
+logs/
+collection_log.csv
+retry_invoices.txt
+mandate_map.csv
+customermandates.xlsx

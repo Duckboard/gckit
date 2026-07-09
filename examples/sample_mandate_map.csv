@@ -1,0 +1,6 @@
+Account Ref,Mandate ID,Customer Name,Email,CC Email
+ABC001,MD0001AAAA1AAA,ABC Distributors Ltd,accounts@example.com,
+DEF002,MD0002BBBB2BBB,Def Hospitality Group,finance@example.com,
+GHI003,MD0003CCCC3CCC,GHI Retail Ltd,ap@example.com,
+JKL004,MD0004DDDD4DDD,JKL Wholesale,accounts@example.com,manager@example.com
+MNO005,MD0005EEEE5EEE,MNO Trading Co,billing@example.com,

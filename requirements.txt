@@ -1,0 +1,17 @@
+gocardless_pro>=2.0
+sagekit>=0.1.0
+msgraphkit>=0.1.0
+PyYAML>=6.0
+
+# Optional, only needed if you want to load a .env file automatically
+# in your own scripts:
+# python-dotenv>=1.0
+
+# Optional, only needed to build mandate_map.csv automatically from a
+# Sage export (see examples/build_mandate_map.py) -- build it by hand
+# instead if you'd rather skip this:
+# pandas>=2.0
+# openpyxl>=3.1
+
+# Optional, only needed to run the tests:
+# pytest>=7.0

@@ -1,0 +1,34 @@
+# Copy this file and adjust as needed. Everything here is optional --
+# gckit falls back to sensible defaults if a key (or the whole file)
+# is missing. Credentials (GoCardless token, Sage login, Graph app
+# secret) are never set here -- see .env.example.
+
+paths:
+  mandate_map_csv: mandate_map.csv
+  collection_log: collection_log.csv
+  retry_file: retry_invoices.txt
+  logs_dir: logs
+
+collection:
+  # GoCardless typically needs at least 2 working days' notice before
+  # a charge date -- 3 gives a small safety margin.
+  min_charge_lead_days: 3
+  # Payments below this are merged into the customer's next scheduled
+  # payment (or dropped from this run if there isn't one yet).
+  min_payment_amount: 5.00
+  # Which UK bank holiday calendar to skip charge dates on -- one of
+  # england-and-wales, scotland, northern-ireland (matching gov.uk's
+  # own dataset keys). Pick whichever matches where most of your
+  # customers bank, not where your business is based.
+  bank_holiday_region: england-and-wales
+
+email:
+  # Mailbox the Graph app registration has permission to send/draft from.
+  sender_mailbox: accounts@yourdomain.com
+  # Fallback recipient if a customer has no email in Sage or the mandate map.
+  default_to: null
+  # Internal summary email after each live run. null to disable.
+  summary_to: null
+  # Alert for invoices with a previously-failed GoCardless payment. null to disable.
+  failed_to: null
+  company_name: Your Company Ltd
