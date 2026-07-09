@@ -17,6 +17,10 @@ confused about "three payments" when they expected one. gckit
 consolidates them into a single payment with a clear description,
 before anything gets sent.
 
+Looking for something else? If you want to send customers their
+*statements* rather than collect payments from them, see
+[stmtkit](https://github.com/Duckboard/stmtkit) instead.
+
 If this saves you time, consider [buying me a coffee](https://ko-fi.com/duckboard).
 
 ## What it does
@@ -32,8 +36,10 @@ If this saves you time, consider [buying me a coffee](https://ko-fi.com/duckboar
 4. Checks GoCardless itself for anything already submitted or already
    paid, on top of its own run log, so a re-run (scheduled weekly, or
    re-run after a crash) never double-charges anyone.
-5. Submits one consolidated payment per customer, with an idempotency
-   key GoCardless honours even if the same request is sent twice.
+5. Submits one consolidated payment per customer. Each request is
+   tagged so that if it's accidentally sent to GoCardless twice (a
+   network hiccup, a re-run), GoCardless recognises it and won't
+   create a second payment.
 6. Emails each customer what's being collected and when, via
    Microsoft Graph.
 
@@ -71,14 +77,25 @@ and one optional settings file -- there's no database to maintain.
 ## Installation
 
 ```bash
-pip install -r requirements.txt
+pip install gckit
 ```
 
-or, as an editable package:
+This installs gckit itself and everything it depends on (the
+GoCardless library, sagekit, msgraphkit) in one go.
+
+If you've downloaded this GitHub repository's source folder instead
+of installing from PyPI, run this from inside it:
 
 ```bash
 pip install -e .
 ```
+
+That also installs gckit properly (so `import gckit` works from
+anywhere on your machine, not just from inside this folder). Running
+`pip install -r requirements.txt` on its own only installs gckit's
+*dependencies*, not gckit itself -- it happens to still work if you
+run commands from inside this folder, but `pip install -e .` is the
+one to use if you want it to behave like a normal installed package.
 
 You'll also need:
 
@@ -173,18 +190,22 @@ Run against the **sandbox** GoCardless environment first, check the
 preview output and the log file in the logs folder, then switch
 `GC_ENVIRONMENT=live` once you're confident.
 
-As a library, everything is importable directly -- see
-`examples/run_collector.py` for calling the CLI entry point from your
-own script, and `examples/build_mandate_map.py` for building
-`mandate_map.csv` automatically from a Sage export.
+The rest of this section is only relevant if you (or someone helping
+you) wants to customise how gckit runs, rather than using the three
+commands above as-is.
+
+Everything is also importable directly from your own Python script --
+see `examples/run_collector.py` and `examples/build_mandate_map.py`
+for working examples to copy.
 
 ```python
 from gckit import consolidate_payments, merge_small_payments, calculate_charge_date
 ```
 
 The consolidation logic itself (`gckit.consolidate`, `gckit.models`,
-`gckit.workdays`) has no dependency on Sage, GoCardless, or Graph, so
-it's usable on its own if your invoice data comes from somewhere else.
+`gckit.workdays`) doesn't need Sage, GoCardless, or Graph at all, so
+it can be reused on its own if your invoice data comes from somewhere
+else.
 
 ## Double-charge protection
 
@@ -238,18 +259,27 @@ is what double-charge protection reads from.
 | `No mandate mappings loaded -- cannot continue` | `mandate_map.csv` missing or empty | Check the path in settings.yaml and that the file has data rows |
 | A customer's invoices aren't being collected | No mandate mapped for their Account Ref, or all their invoices already appear as `sent` in `collection_log.csv` | Check `mandate_map.csv` has a row for them; check `collection_log.csv` |
 | Payment rejected with a mandate/validation error | Usually a lapsed or cancelled mandate in GoCardless | Check the mandate's status in the GoCardless dashboard; add the invoice number to `retry_invoices.txt` once fixed |
-| PDFs -- wait, wrong toolkit | You want statements, not collections | See [stmtkit](https://github.com/Duckboard/stmtkit) |
 
 ## Testing
+
+This step is optional, but it's a good confidence check before you
+trust gckit with a real GoCardless run: it proves the code works
+correctly without touching your real Sage data, your real GoCardless
+account, or sending a single real email.
 
 ```bash
 pip install pytest
 pytest
 ```
 
-Tests mock the Sage cursor, the GoCardless client, and the Graph
-client, so they run offline with zero real credentials, no real Sage
-install, and no real GoCardless account.
+The first line installs a testing tool (a one-off, the same way you
+installed gckit itself). The second line runs a batch of automated
+checks against sample data and tells you whether they all passed.
+
+You should see a line of dots followed by a message like
+`61 passed in 0.23s`. If anything says "failed" instead, something's
+wrong with the install -- stop and get in touch rather than running it
+against your real accounts.
 
 ## Notes
 
